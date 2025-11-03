@@ -117,14 +117,6 @@ class TraceMiddleware(object):
         except Exception:
             log.debug('flask: error tracing request', exc_info=True)
 
-    def _process_response(self, response):
-        span = getattr(g, 'flask_datadog_span', None)
-        if not (span and span.sampled):
-            return
-
-        code = response.status_code if response else ''
-        span.set_tag(http.STATUS_CODE, code)
-
     def _request_exception(self, *args, **kwargs):
         exception = kwargs.get('exception', None)
         span = getattr(g, 'flask_datadog_span', None)
