@@ -157,8 +157,7 @@ class Span(object):
             must be strings (or stringable)
         """
         if tags:
-            for k, v in iter(tags.items()):
-                self.set_tag(k, v)
+            pass
 
     def set_meta(self, k, v):
         self.set_tag(k, v)
