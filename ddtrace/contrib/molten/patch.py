@@ -93,30 +93,23 @@ def patch_app_call(wrapped, instance, args, kwargs):
         @wrapt.function_wrapper
         def _w_start_response(wrapped, instance, args, kwargs):
             """ Patch respond handling to set metadata """
-
-            pin = Pin.get_from(molten)
-            if not pin or not pin.enabled():
-                return wrapped(*args, **kwargs)
-
-            status, headers, exc_info = args
-            code, _, _ = status.partition(' ')
-
-            try:
-                code = int(code)
-            except ValueError:
-                pass
-
-            if not span.get_tag(MOLTEN_ROUTE):
-                # if route never resolve, update root resource
-                span.resource = u'{} {}'.format(request.method, code)
-
-            span.set_tag(http.STATUS_CODE, code)
-
-            # mark 5xx spans as error
-            if 500 <= code < 600:
-                span.error = 1
-
-            return wrapped(*args, **kwargs)
+            # Call the original start_response function
+            result = wrapped(*args, **kwargs)
+    
+            # Extract status code from the first argument (status string like "200 OK")
+            if args:
+                status = args[0]
+                # Extract just the numeric status code from status string
+                status_code = status.split(' ', 1)[0]
+        
+                # Get the current span and set the status code tag
+                pin = Pin.get_from(molten)
+                if pin and pin.tracer:
+                    span = pin.tracer.current_span()
+                    if span:
+                        span.set_tag(http.STATUS_CODE, status_code)
+    
+            return result
 
         # patching for extracting response code
         start_response = _w_start_response(start_response)
