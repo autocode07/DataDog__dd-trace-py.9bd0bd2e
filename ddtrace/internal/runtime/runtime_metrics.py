@@ -40,9 +40,7 @@ class RuntimeCollectorsIterable(object):
 
 class RuntimeTags(RuntimeCollectorsIterable):
     ENABLED = DEFAULT_RUNTIME_TAGS
-    COLLECTORS = [
-        TracerTagCollector,
-    ]
+    COLLECTORS = [TracerTagCollector]
 
 
 class RuntimeMetrics(RuntimeCollectorsIterable):
